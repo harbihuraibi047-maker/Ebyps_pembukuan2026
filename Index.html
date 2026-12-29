@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eby PlayStation - Pembukuan, Kasbon & Gaji</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 520px;
+      margin-inline: auto;
+      padding-bottom: 40px;
+    }
+    header { text-align: center; margin-bottom: 16px; }
+    header h1 { font-size: 1.35rem; margin: 0 0 4px; color: #fff; }
+    header p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    textarea { resize: vertical; min-height: 58px; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    button {
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active { opacity: 0.85; }
+    .btn-blue { background: var(--accent); color: #fff; margin-top: 14px; }
+    .btn-dark { background: #334155; color: #f8fafc; font-size: 0.85rem; padding: 10px; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box.full { grid-column: span 2; }
+    .stat-box.left { text-align: left; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.1rem; font-weight: 800; margin-top: 4px; }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .amber { color: var(--amber); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .tx-item {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-info strong { display: block; color: #fff; }
+    .tx-info span { color: var(--muted); font-size: 0.76rem; }
+    .tx-nom { font-weight: 700; white-space: nowrap; }
+    .status-msg { font-size: 0.8rem; text-align: center; margin-top: 8px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 Eby PlayStation</h1>
+    <p>Pembukuan, Kasbon & Gaji Karyawan</p>
+  </header>
+
+  <!-- 1. CATAT TRANSAKSI -->
+  <div class="card">
+    <div class="card-title">📝 Catat Transaksi</div>
+
+    <label for="jenis">Jenis Transaksi</label>
+    <select id="jenis">
+      <option value="Pendapatan">🟢 Pendapatan</option>
+      <option value="Pengeluaran">🔴 Pengeluaran</option>
+      <option value="Kasbon Karyawan">🟡 Kasbon Karyawan</option>
+      <option value="Bayar / Cicil Kasbon">🟣 Bayar / Cicil Kasbon</option>
+    </select>
+
+    <label for="kategori">Kategori / Unit (atau Nama Karyawan jika Kasbon)</label>
+    <input type="text" id="kategori" placeholder="Contoh: PS3 / PS4 / Playbox / Listrik / Kris" />
+
+    <label for="keterangan">Keterangan</label>
+    <textarea id="keterangan" placeholder="Contoh: Shift malam / Listrik token / Service stik"></textarea>
+
+    <label for="nominal">Nominal (Rp)</label>
+    <input type="number" id="nominal" placeholder="Contoh: 250000" />
+
+    <label for="dicatatOleh">Dicatat oleh</label>
+    <input type="text" id="dicatatOleh" value="Eby" />
+
+    <button class="btn-blue" id="btnSimpan" onclick="simpanTransaksi()">💾 Simpan ke Google Sheets</button>
+    <div class="status-msg" id="simpanStatus"></div>
+  </div>
+
+  <!-- 2. REKAP KEUANGAN -->
+  <div class="card">
+    <div class="card-title">📊 Rekap Keuangan</div>
+
+    <label for="filterTanggal">Pilih Tanggal (kosongkan = hari ini)</label>
+    <input type="date" id="filterTanggal" />
+
+    <div class="row" style="margin-top: 10px;">
+      <div>
+        <button class="btn-dark" onclick="muatRekap('harian')">📊 Rekap Harian</button>
+      </div>
+      <div>
+        <button class="btn-dark" onclick="muatRekap('bulanan')">📅 Rekap Bulanan</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">🟢 Pendapatan</div>
+        <div class="stat-val green" id="valPendapatan">Rp0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">🔴 Pengeluaran</div>
+        <div class="stat-val red" id="valPengeluaran">Rp0</div>
+      </div>
+      <div class="stat-box full">
+        <div class="stat-label">🟡 Total Sisa Kasbon Karyawan</div>
+        <div class="stat-val amber" id="valTotalKasbon">Rp0</div>
+      </div>
+      <div class="stat-box full left">
+        <div class="stat-label" style="color:var(--amber); font-weight:700; margin-bottom:4px;">Rincian Kasbon:</div>
+        <div id="rincianKasbonList" class="muted">Memuat data...</div>
+      </div>
+      <div class="stat-box full">
+        <div class="stat-label" id="labelSisaBersih">Sisa Bersih Hari Ini • 0 catatan</div>
+        <div class="stat-val" id="valSisaBersih">Rp0</div>
+      </div>
+    </div>
+
+    <button class="btn-green" style="margin-top:12px;" onclick="kirimLaporanOwner()">📲 Kirim Laporan ke WA Owner</button>
+  </div>
+
+  <!-- 3. 5 TRANSAKSI TERAKHIR -->
+  <div class="card">
+    <div class="card-title">🕒 5 Transaksi Terakhir</div>
+    <div id="listTransaksi" class="muted">Belum ada transaksi.</div>
+  </div>
+
+  <!-- 4. HITUNG GAJI & POTONGAN KASBON -->
+  <div class="card">
+    <div class="card-title">💸 Hitung Gaji & Potongan Kasbon</div>
+
+    <label for="gajiNama">Nama Karyawan</label>
+    <input type="text" id="gajiNama" placeholder="Contoh: Ongge / Onyok / Kris" oninput="updateHitungGaji()" />
+
+    <label for="gajiWA">No. WhatsApp Karyawan</label>
+    <input type="tel" id="gajiWA" placeholder="Contoh: 081234567890" onchange="simpanWAKaryawan()" />
+
+    <div class="row">
+      <div>
+        <label for="gajiPokok">Gaji Pokok (Rp)</label>
+        <input type="number" id="gajiPokok" value="0" oninput="updateHitungGaji()" />
+      </div>
+      <div>
+        <label for="gajiBonus">Bonus (Rp)</label>
+        <input type="number" id="gajiBonus" value="0" oninput="updateHitungGaji()" />
+      </div>
+    </div>
+
+    <label for="gajiKasbon">Potongan Kasbon (otomatis dari rekap)</label>
+    <input type="number" id="gajiKasbon" value="0" oninput="updateHitungGaji(true)" />
+
+    <div class="stat-box full" style="margin-top: 12px;">
+      <div class="stat-label">Gaji Bersih Diterima (THP)</div>
+      <div class="stat-val green" id="valGajiBersih">Rp0</div>
+    </div>
+
+    <div class="row" style="margin-top: 12px;">
+      <div>
+        <button class="btn-amber" onclick="kirimWAKasbonSaja()">📩 Kirim Kasbon WA</button>
+      </div>
+      <div>
+        <button class="btn-purple" onclick="kirimSlipGajiWA()">📤 Kirim Slip Gaji WA</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwvIFykISv7j1AW8rd6VmYHTJIGdFSHg6zgc6VZ-AlaBtIHCW1quKp12ubBD8DJp56Nvw/exec";
+  const WA_OWNER = "6281336559225";
+
+  let dataRekapTerakhir = {
+    mode: 'harian',
+    tanggal: '',
+    bulan: '',
+    pendapatan: 0,
+    pengeluaran: 0,
+    sisaBersih: 0,
+    totalCatatan: 0,
+    totalSisaKasbon: 0,
+    rincianKasbon: {}
+  };
+
+  let savedWA = JSON.parse(localStorage.getItem('eby_wa_karyawan')) || {};
+
+  function formatRp(n) {
+    return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+  }
+
+  function rapikanWA(no) {
+    let clean = String(no || '').replace(/[^0-9]/g, '');
+    if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+    return clean;
+  }
+
+  async function simpanTransaksi() {
+    const jenis = document.getElementById('jenis').value;
+    const kategori = document.getElementById('kategori').value.trim();
+    const keterangan = document.getElementById('keterangan').value.trim();
+    const nominal = Number(document.getElementById('nominal').value);
+    const dicatatOleh = document.getElementById('dicatatOleh').value.trim() || 'Eby';
+    const statusEl = document.getElementById('simpanStatus');
+    const btn = document.getElementById('btnSimpan');
+
+    if (!nominal || nominal <= 0) {
+      alert('Nominal wajib diisi lebih dari 0!');
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.textContent = 'Menyimpan ke Google Sheets...';
+
+    try {
+      const payload = { jenis, kategori: kategori || '-', keterangan: keterangan || '-', nominal, dicatatOleh };
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const hasil = await res.json();
+      if (hasil.status === 'ok') {
+        statusEl.textContent = '✅ Berhasil disimpan!';
+        document.getElementById('kategori').value = '';
+        document.getElementById('keterangan').value = '';
+        document.getElementById('nominal').value = '';
+        muatRekap(dataRekapTerakhir.mode);
+      } else {
+        statusEl.textContent = '❌ Gagal: ' + (hasil.message || 'Cek Kode.gs');
+      }
+    } catch (e) {
+      statusEl.textContent = '❌ Gagal terhubung ke server.';
+    }
+    btn.disabled = false;
+  }
+
+  async function muatRekap(mode = 'harian') {
+    const tglInput = document.getElementById('filterTanggal').value;
+    const url = `${API_URL}?mode=${mode}${tglInput ? '&tanggal=' + tglInput : ''}`;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status === 'ok') {
+        dataRekapTerakhir = {
+          mode: mode,
+          tanggal: data.tanggal || tglInput,
+          bulan: data.bulan || '',
+          pendapatan: Number(data.pendapatan || 0),
+          pengeluaran: Number(data.pengeluaran || 0),
+          sisaBersih: Number(data.sisaBersih || 0),
+          totalCatatan: Number(data.totalCatatan ?? data.jumlahCatatan ?? 0),
+          totalSisaKasbon: Number(data.totalSisaKasbon || 0),
+          rincianKasbon: data.rincianKasbon || {}
+        };
+
+        document.getElementById('valPendapatan').textContent = formatRp(dataRekapTerakhir.pendapatan);
+        document.getElementById('valPengeluaran').textContent = formatRp(dataRekapTerakhir.pengeluaran);
+        document.getElementById('valTotalKasbon').textContent = formatRp(dataRekapTerakhir.totalSisaKasbon);
+        document.getElementById('valSisaBersih').textContent = formatRp(dataRekapTerakhir.sisaBersih);
+
+        const labelPeriode = mode === 'bulanan'
+          ? `Sisa Bersih Bulan Ini (${dataRekapTerakhir.bulan})`
+          : `Sisa Bersih Hari Ini (${dataRekapTerakhir.tanggal})`;
+        document.getElementById('labelSisaBersih').textContent =
+          `${labelPeriode} • ${dataRekapTerakhir.totalCatatan} catatan`;
+
+        // Rincian kasbon
+        const rincianEl = document.getElementById('rincianKasbonList');
+        const entries = Object.entries(dataRekapTerakhir.rincianKasbon);
+        if (entries.length === 0) {
+          rincianEl.innerHTML = 'Tidak ada sisa kasbon';
+        } else {
+          rincianEl.innerHTML = entries
+            .map(([nama, nom]) => `<div style="display:flex; justify-content:space-between; color:#f8fafc; margin-bottom:2px;"><span>• ${nama}</span><strong>${formatRp(nom)}</strong></div>`)
+            .join('');
+        }
+
+        // 5 Transaksi Terakhir
+        const txEl = document.getElementById('listTransaksi');
+        const listTx = data.transaksiTerakhir || [];
+        if (listTx.length === 0) {
+          txEl.innerHTML = 'Belum ada transaksi.';
+        } else {
+          txEl.innerHTML = listTx.map(t => {
+            const jUp = String(t.jenis || '').toUpperCase();
+            let warna = 'green';
+            if (jUp.includes('PENGELUARAN')) warna = 'red';
+            else if (jUp.includes('KASBON')) warna = 'amber';
+            return `
+              <div class="tx-item">
+                <div class="tx-info">
+                  <strong>${t.jenis} • ${t.kategori}</strong>
+                  <span>${t.tanggal} • ${t.keterangan} (${t.dicatatOleh || 'Eby'})</span>
+                </div>
+                <div class="tx-nom ${warna}">${formatRp(t.nominal)}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        updateHitungGaji();
+      }
+    } catch (e) {
+      document.getElementById('rincianKasbonList').textContent = 'Gagal memuat data dari Google Sheets.';
+    }
+  }
+
+  function kirimLaporanOwner() {
+    const r = dataRekapTerakhir;
+    const judul = r.mode === 'bulanan' ? `BULAN ${r.bulan}` : `TANGGAL ${r.tanggal}`;
+    const entries = Object.entries(r.rincianKasbon);
+    const teksKasbon = entries.length === 0
+      ? '- Tidak ada sisa kasbon'
+      : entries.map(([n, v]) => `- ${n}: ${formatRp(v)}`).join('\n');
+
+    const pesan =
+      `*LAPORAN KEUANGAN Eby PlayStation*\n` +
+      `Periode: ${judul}\n\n` +
+      `🟢 Pendapatan: ${formatRp(r.pendapatan)}\n` +
+      `🔴 Pengeluaran: ${formatRp(r.pengeluaran)}\n` +
+      `-----------------------\n` +
+      `*Sisa Bersih: ${formatRp(r.sisaBersih)}*\n\n` +
+      `🟡 *Total Sisa Kasbon: ${formatRp(r.totalSisaKasbon)}*\n` +
+      `${teksKasbon}`;
+
+    window.open(`https://wa.me/${WA_OWNER}?text=${encodeURIComponent(pesan)}`, '_blank');
+  }
+
+  function simpanWAKaryawan() {
+    const nama = document.getElementById('gajiNama').value.trim().toLowerCase();
+    const wa = document.getElementById('gajiWA').value.trim();
+    if (nama && wa) {
+      savedWA[nama] = wa;
+      localStorage.setItem('eby_wa_karyawan', JSON.stringify(savedWA));
+    }
+  }
+
+  function updateHitungGaji(manualKasbon = false) {
+    const namaRaw = document.getElementById('gajiNama').value.trim();
+    const key = namaRaw.toLowerCase();
+
+    if (key && savedWA[key] && !document.getElementById('gajiWA').value) {
+      document.getElementById('gajiWA').value = savedWA[key];
+    }
+
+    if (!manualKasbon && key) {
+      let total = 0;
+      for (const [namaSheet, nominal] of Object.entries(dataRekapTerakhir.rincianKasbon)) {
+        if (namaSheet.toLowerCase().includes(key)) {
+          total += Number(nominal || 0);
+        }
+      }
+      document.getElementById('gajiKasbon').value = total;
+    }
+
+    const pokok = Number(document.getElementById('gajiPokok').value) || 0;
+    const bonus = Number(document.getElementById('gajiBonus').value) || 0;
+    const kasbon = Number(document.getElementById('gajiKasbon').value) || 0;
+    const thp = (pokok + bonus) - kasbon;
+    document.getElementById('valGajiBersih').textContent = formatRp(thp);
+  }
+
+  function kirimWAKasbonSaja() {
+    const nama = document.getElementById('gajiNama').value.trim();
+    if (!nama) return alert('Isi Nama Karyawan terlebih dahulu.');
+    const wa = rapikanWA(document.getElementById('gajiWA').value);
+    if (!wa) return alert(`Isi No. WhatsApp ${nama} terlebih dahulu.`);
+
+    const kasbon = Number(document.getElementById('gajiKasbon').value) || 0;
+    const pesan =
+      `*INFO KASBON - Eby PlayStation*\n\n` +
+      `Nama: ${nama}\n` +
+      `Total Sisa Kasbon: *${formatRp(kasbon)}*\n\n` +
+      `Terima kasih.`;
+
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, '_blank');
+  }
+
+  function kirimSlipGajiWA() {
+    const nama = document.getElementById('gajiNama').value.trim();
+    if (!nama) return alert('Isi Nama Karyawan terlebih dahulu.');
+    const wa = rapikanWA(document.getElementById('gajiWA').value);
+    if (!wa) return alert(`Isi No. WhatsApp ${nama} terlebih dahulu.`);
+
+    const pokok = Number(document.getElementById('gajiPokok').value) || 0;
+    const bonus = Number(document.getElementById('gajiBonus').value) || 0;
+    const kasbon = Number(document.getElementById('gajiKasbon').value) || 0;
+    const thp = (pokok + bonus) - kasbon;
+
+    const pesan =
+      `*SLIP GAJI - Eby PlayStation*\n` +
+      `Periode: ${dataRekapTerakhir.bulan || dataRekapTerakhir.tanggal}\n\n` +
+      `Nama: ${nama}\n` +
+      `Gaji Pokok: ${formatRp(pokok)}\n` +
+      `Bonus: ${formatRp(bonus)}\n` +
+      `Potongan Kasbon: -${formatRp(kasbon)}\n` +
+      `-----------------------\n` +
+      `*Gaji Bersih (THP): ${formatRp(thp)}*\n\n` +
+      `Terima kasih atas kerja kerasnya!`;
+
+    window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, '_blank');
+  }
+
+  // Muat rekap otomatis saat halaman dibuka
+  muatRekap('harian');
+</script>
+</body>
+</html>
